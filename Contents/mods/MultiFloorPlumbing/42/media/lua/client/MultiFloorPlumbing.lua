@@ -1,11 +1,14 @@
-require "MultiFloorPlumbing/initialize"
+require "Moveables/ISMoveableSpriteProps"
+
+local MultiFloorPlumbing = {}
+
 local log = require("MultiFloorPlumbing/log")
 local updateFluidMenu = require("MultiFloorPlumbing/updateFluidMenu")
 local each = require("MultiFloorPlumbing/each")
 local isWaterPiped = require("MultiFloorPlumbing/isWaterPiped")
 local overrideExternalWaterSource = require("MultiFloorPlumbing/overrideExternalWaterSource")
 
--- Overriding fetch on the client is required for plumbing
+MultiFloorPlumbing.ISWorldObjectContextMenuLogic_fetch = ISWorldObjectContextMenuLogic.fetch
 function ISWorldObjectContextMenuLogic.fetch(fetch, v, ...)
 	local square = v:getSquare()
 	if square == nil then
@@ -38,6 +41,7 @@ function ISWorldObjectContextMenuLogic.fetch(fetch, v, ...)
 	end)
 end
 
+MultiFloorPlumbing.ISMoveableSpriteProps_getInfoPanelFlagsPerTile = ISMoveableSpriteProps.getInfoPanelFlagsPerTile
 function ISMoveableSpriteProps:getInfoPanelFlagsPerTile(square, object, player, mode)
 	local result = MultiFloorPlumbing.ISMoveableSpriteProps_getInfoPanelFlagsPerTile(self, square, object, player, mode)
 	if mode == "pickup" and self.isWaterCollector and object:getUsesExternalWaterSource() then

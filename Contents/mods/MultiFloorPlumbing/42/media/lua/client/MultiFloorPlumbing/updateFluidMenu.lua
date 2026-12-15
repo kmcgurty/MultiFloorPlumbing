@@ -1,9 +1,6 @@
 local log = require("MultiFloorPlumbing/log")
 local PlumbingHelperPanel = require("MultiFloorPlumbing/PlumbingHelperPanel")
 
----@type PlumbingHelperPanel?
-MultiFloorPlumbing.activePlumbingHelperPanel = nil
-
 ---@param menu   ISContextMenu
 ---@param object IsoObject
 local function removePlumbOption(menu, object)
@@ -77,12 +74,13 @@ local function updateFluidMenu(menu, object)
 		return not item:isBroken()
 	end)
 
-	if wrenchInInventory ~= nil or MultiFloorPlumbing.activePlumbingHelperPanel ~= nil then
+	local isOpen = PlumbingHelperPanel.getInstance() ~= nil
+	if wrenchInInventory ~= nil or isOpen then
 		local plumbingHelperOption = subMenu:addOptionOnTop(
 			"Open plumbing helper", menu.player, PlumbingHelperPanel.open, object
 		)
 		plumbingHelperOption.iconTexture = getTexture("media/ui/emotes/back_green.png")
-		plumbingHelperOption.isDisabled = (MultiFloorPlumbing.activePlumbingHelperPanel ~= nil)
+		plumbingHelperOption.isDisabled = isOpen
 	end
 
 	-- Move plumb to submenu

@@ -1,5 +1,4 @@
 require "ISUI/ISPanel"
-require "MultiFloorPlumbing/initialize"
 local log = require("MultiFloorPlumbing/log")
 local isWaterPiped = require("MultiFloorPlumbing/isWaterPiped")
 local findExternalWaterSource = require("MultiFloorPlumbing/findExternalWaterSource")
@@ -51,6 +50,9 @@ local AreaColor = { 0.70, 0.65, 0.85, 0.01 }
 ---@field renderData RenderData
 local PlumbingHelperPanel = ISPanel:derive("PlumbingHelperPanel")
 
+---@type PlumbingHelperPanel?
+local instance = nil
+
 local PanelWidth = 500
 local PanelHeight = 220
 
@@ -60,6 +62,10 @@ local ButtonHeight = 25
 local Margin = 10
 
 local SmallLineHeight = getTextManager():getFontFromEnum(UIFont.Small):getLineHeight()
+
+function PlumbingHelperPanel.getInstance()
+	return instance
+end
 
 function PlumbingHelperPanel:initialise()
 	ISPanel.initialise(self)
@@ -124,7 +130,7 @@ function PlumbingHelperPanel:updateRenderData()
 		for dx = -1, 1 do
 			local x = self.originX + dx
 			local y = self.originY + dy
-			local state = PlumbingHelperPanel:getSquareState(x, y, playerZ)
+			local state = self:getSquareState(x, y, playerZ)
 			squares[#squares + 1] = { x = x, y = y, z = playerZ, status = state }
 		end
 	end
@@ -204,7 +210,7 @@ end
 
 function PlumbingHelperPanel:close()
 	self:removeFromUIManager()
-	MultiFloorPlumbing.activePlumbingHelperPanel = nil
+	instance = nil
 end
 
 ---@param playerId     integer
@@ -230,19 +236,17 @@ end
 ---@param playerId integer
 ---@param object   IsoObject
 function PlumbingHelperPanel.open(playerId, object)
-	if MultiFloorPlumbing.activePlumbingHelperPanel ~= nil then
-		---@diagnostic disable-next-line: undefined-field
-		MultiFloorPlumbing.activePlumbingHelperPanel:close()
+	if instance then
+		instance:close()
 	end
 
 	local originSquare = object:getSquare()
-	local panel = PlumbingHelperPanel:new(100, 100, PanelWidth, PanelHeight, playerId, originSquare)
-	panel:initialise()
-	panel:addToUIManager()
-	panel:updateRenderData()
+	instance = PlumbingHelperPanel:new(100, 100, PanelWidth, PanelHeight, playerId, originSquare)
+	instance:initialise()
+	instance:addToUIManager()
+	instance:updateRenderData()
 
-	MultiFloorPlumbing.activePlumbingHelperPanel = panel
-	return panel
+	return instance
 end
 
 return PlumbingHelperPanel
